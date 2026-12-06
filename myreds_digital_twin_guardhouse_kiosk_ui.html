@@ -4,614 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MyREDS Digital Twin — Guardhouse & Kiosk UI</title>
-  <style>
-/* ==========================================================================
-   MyREDS Digital Twin — Day (White Default) & Night (Dark) High-Contrast Theme
-   ========================================================================== */
-:root {
-  --bg-page: #e5e5e5;
-  --bg-sheet: #ffffff;
-  --bg-panel: #f9f9f9;
-  --bg-card: #ffffff;
-  --bg-input: #ffffff;
-  --ink-primary: #000000;
-  --ink-secondary: #333333;
-  --border-color: #000000;
-  --shadow-color: #000000;
-  --btn-primary-bg: #000000;
-  --btn-primary-ink: #ffffff;
-  --table-stripe: #f2f2f2;
-  --font-main: Arial, Helvetica, sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: var(--font-main);
-  background-color: var(--bg-page);
-  color: var(--ink-primary);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* ================= TOPBAR NAVIGATION ================= */
-/* ... existing code ... -->
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.nav-btn:hover {
-  background: #333333;
-  border-color: #ffffff;
-}
-
-.nav-btn.active {
-  background: #ffffff;
-  color: #000000;
-  border-color: #ffffff;
-}
-
-.nav-kiosk-switch {
-  border: 1px dashed #ffffff;
-}
-
-.topbar-center {
-  text-align: center;
-}
-
-.brand-title {
-  display: block;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-}
-
-.brand-sub {
-  font-size: 10px;
-  color: #cccccc;
-}
-
-.live-clock {
-  font-family: monospace;
-  font-size: 14px;
-  font-weight: bold;
-  border: 1px solid #ffffff;
-  padding: 5px 8px;
-  white-space: nowrap;
-}
-
-/* ================= VIEW CONTAINERS & A4 LANDSCAPE SHEET ================= */
-.view-container {
-  display: none;
-  padding: 20px;
-  flex: 1;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.view-container.active {
-  display: flex;
-}
-
-/* Kiosk outer background stays fixed regardless of Day/Night theme */
-.kiosk-outer-bg {
-  background-color: #d6d6d6 !important;
-}
-
-.a4-landscape-sheet {
-  width: 100%;
-  max-width: 1420px;
-  min-height: 800px;
-  background: var(--bg-sheet);
-  border: 2px solid var(--border-color);
-  box-shadow: 8px 8px 0px var(--shadow-color);
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.sheet-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 2px solid var(--border-color);
-  padding-bottom: 12px;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.sheet-header h1 {
-  font-size: 19px;
-  font-weight: 900;
-}
-
-.subtitle {
-  font-size: 11px;
-  color: var(--ink-secondary);
-  margin-top: 2px;
-}
-
-.status-pills {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pill {
-  border: 1px solid var(--border-color);
-  padding: 6px 10px;
-  font-size: 11px;
-  font-weight: bold;
-  background: var(--bg-card);
-  white-space: nowrap;
-}
-
-.pill-alert {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-}
-
-/* Barrier A & B Interactive Control Buttons on PC */
-.barrier-ctrl-btn {
-  background: var(--bg-card);
-  color: var(--ink-primary);
-  border: 2px solid var(--border-color);
-  padding: 6px 12px;
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.barrier-ctrl-btn:hover {
-  opacity: 0.85;
-}
-
-.barrier-ctrl-btn.is-open {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-}
-
-/* ================= HOME 2-COLUMN LAYOUT: LEFT CCTV, RIGHT QUEUE ================= */
-.home-two-col {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 18px;
-}
-
-.alerts-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-
-.panel {
-  border: 1px solid var(--border-color);
-  background: var(--bg-panel);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 8px;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.panel-header h2 {
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.hint, .badge {
-  font-size: 10px;
-  font-weight: bold;
-  border: 1px solid var(--border-color);
-  padding: 2px 6px;
-  background: var(--bg-card);
-}
-
-/* ================= CCTV GRID (LEFT) ================= */
-.cctv-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  flex: 1;
-}
-
-.cctv-card {
-  position: relative;
-  background: #111111;
-  color: #ffffff;
-  border: 2px solid var(--border-color);
-  min-height: 225px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-}
-
-.cctv-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 1;
-}
-
-.video-placeholder {
-  position: relative;
-  z-index: 2;
-  margin: auto;
-  text-align: center;
-  padding: 12px;
-  border: 1px dashed #999999;
-  background: rgba(0, 0, 0, 0.78);
-  font-size: 11px;
-}
-
-.cctv-overlay-top, .cctv-overlay-bottom {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 8px;
-  background: rgba(0, 0, 0, 0.85);
-  font-size: 11px;
-  font-family: monospace;
-}
-
-/* ================= EDITABLE VEHICLE VERIFICATION QUEUE (RIGHT) ================= */
-.verification-queue-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 390px;
-  overflow-y: auto;
-}
-
-.queue-edit-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.queue-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.queue-edit-fields {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr 1.1fr;
-  gap: 6px;
-}
-
-.queue-edit-fields input,
-input[type="text"] {
-  border: 1px solid var(--border-color);
-  background: var(--bg-input);
-  color: var(--ink-primary);
-  padding: 7px 8px;
-  font-size: 12px;
-  font-weight: bold;
-  width: 100%;
-}
-
-.queue-card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.manual-entry-box h3 {
-  font-size: 12px;
-  font-weight: 900;
-  margin-bottom: 8px;
-}
-
-.compact-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.compact-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-/* ================= ALERTS & NOTIFICATIONS SECTION ================= */
-.notif-sec-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 900;
-  margin-bottom: 8px;
-}
-
-.notif-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-/* ================= BUTTONS ================= */
-.btn-primary {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-  border: 2px solid var(--border-color);
-  padding: 10px;
-  font-size: 12px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.btn-secondary {
-  background: var(--bg-card);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-color);
-  padding: 7px 12px;
-  font-size: 12px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.btn-mini {
-  background: var(--bg-card);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-color);
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: bold;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.btn-approve {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-  border: 1px solid var(--border-color);
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.divider {
-  border-top: 1px solid var(--border-color);
-}
-
-.item-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  padding: 8px;
-  font-size: 11px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.item-card.overstay {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-}
-
-/* ================= HISTORY TABLE ================= */
-.table-wrapper {
-  border: 1px solid var(--border-color);
-  overflow-x: auto;
-}
-
-.minimal-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.minimal-table th, .minimal-table td {
-  border: 1px solid var(--border-color);
-  padding: 9px 10px;
-  text-align: left;
-}
-
-.minimal-table th {
-  background: #000000;
-  color: #ffffff;
-}
-
-.minimal-table tr:nth-child(even) {
-  background: var(--table-stripe);
-}
-
-.status-tag {
-  padding: 2px 6px;
-  font-size: 10px;
-  font-weight: bold;
-  border: 1px solid var(--border-color);
-  white-space: nowrap;
-}
-
-.status-tag.overstay {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-}
-
-/* ================= MALAYSIAN KIOSK DIMENSION BOUNDARY (PORTRAIT 9:16 BEZEL) ================= */
-.my-kiosk-hardware-boundary {
-  width: 540px;
-  max-width: 100%;
-  min-height: 760px;
-  border: 10px solid #000000;
-  border-radius: 14px;
-  background: var(--bg-sheet);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-}
-
-.kiosk-bezel-top, .kiosk-bezel-bottom {
-  background: #000000;
-  color: #ffffff;
-  padding: 10px 14px;
-  font-size: 11px;
-  font-family: monospace;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.kiosk-bezel-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-kiosk-return {
-  background: #ffffff;
-  color: #000000;
-  border: none;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.kiosk-screen {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  flex: 1;
-}
-
-.kiosk-screen-header {
-  border-bottom: 2px solid var(--border-color);
-  padding-bottom: 10px;
-}
-
-.kiosk-tag {
-  display: inline-block;
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-  font-size: 10px;
-  font-weight: 900;
-  padding: 3px 8px;
-  margin-bottom: 6px;
-}
-
-.kiosk-screen-header h2 {
-  font-size: 20px;
-  font-weight: 900;
-}
-
-.kiosk-screen-header p {
-  font-size: 12px;
-  color: var(--ink-secondary);
-  margin-top: 3px;
-}
-
-.kiosk-form {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.kiosk-step-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.kiosk-step-label {
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.kiosk-big-input {
-  padding: 14px !important;
-  font-size: 18px !important;
-  border: 2px solid var(--border-color) !important;
-  text-transform: uppercase;
-}
-
-.kiosk-submit-btn {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
-  border: 2px solid var(--border-color);
-  padding: 16px;
-  font-size: 17px;
-  font-weight: 900;
-  cursor: pointer;
-  margin-top: 2px;
-}
-
-.kiosk-feedback {
-  border: 2px solid var(--border-color);
-  background: var(--bg-panel);
-  padding: 10px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.kiosk-footer-rule {
-  margin-top: auto;
-  border: 1px solid var(--border-color);
-  padding: 9px;
-  font-size: 11px;
-  background: var(--bg-panel);
-}
-
-.hidden {
-  display: none !important;
-}
-
-@media (max-width: 960px) {
-  .home-two-col, .alerts-two-col {
-    grid-template-columns: 1fr;
-  }
-}
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <!-- ================= TOP NAVIGATION BAR (GUARD PC) ================= -->
   <header class="topbar" id="topbar">
     <div class="topbar-left">
-      <button class="nav-btn active" id="btn-guard" onclick="switchView('guard-home')">
+      <button class="nav-btn active" id="btn-home" onclick="switchView('guard-home')">
         <span>⌂</span>
-        <span>GUARD PC</span>
+        <span>GUARDHOUSE</span>
       </button>
 
       <button class="nav-btn nav-kiosk-switch" id="btn-to-kiosk" onclick="switchView('kiosk-view')">
@@ -630,7 +31,7 @@ input[type="text"] {
     </div>
   </header>
 
-  <!-- ================= SINGLE PAGE GUARDHOUSE VIEW (HOME + ALERTS + HISTORY) ================= -->
+  <!-- ================= UNIFIED GUARDHOUSE PAGE (HOME + ALERTS + HISTORY) ================= -->
   <main class="view-container active" id="guard-home">
     <div class="a4-landscape-sheet">
       <div class="sheet-header">
@@ -647,17 +48,17 @@ input[type="text"] {
           <button class="barrier-ctrl-btn" id="btn-barrier-b" onclick="toggleBarrier('B')">
             🚧 <span id="barrier-b-text">OPEN BARRIER B (CLOSED)</span>
           </button>
-          <span class="pill pill-alert" id="top-overstay-pill">OVERSTAY: 1</span>
+          <span class="pill pill-alert" id="top-overstay-pill">OVERSTAY: 0</span>
         </div>
       </div>
 
-      <!-- SECTION: HOME (CCTV + VERIFICATION QUEUE) -->
+      <!-- SECTION: HOME (LEFT CCTV, RIGHT VERIFICATION QUEUE) -->
       <div class="home-two-col">
         <!-- LEFT SIDE: LIVE MULTI-GATE CCTV MONITOR -->
         <section class="panel cctv-panel">
           <div class="panel-header">
             <h2>LIVE MULTI-GATE CCTV MONITOR</h2>
-            <span class="hint">4 CHANNELS LIVE</span>
+            <span class="hint">4 LIVE CHANNELS</span>
           </div>
 
           <div class="cctv-grid">
@@ -676,6 +77,7 @@ input[type="text"] {
               </div>
               <div class="cctv-overlay-bottom">
                 <span>ANPR: <strong>JUV 8821</strong> [DELIVERY]</span>
+                <span>LIVE</span>
               </div>
             </div>
 
@@ -693,6 +95,7 @@ input[type="text"] {
               </div>
               <div class="cctv-overlay-bottom">
                 <span>ANPR: <strong>VBN 4012</strong> [RESIDENT]</span>
+                <span>LIVE</span>
               </div>
             </div>
 
@@ -710,6 +113,7 @@ input[type="text"] {
               </div>
               <div class="cctv-overlay-bottom">
                 <span>LANE CLEAR</span>
+                <span>LIVE</span>
               </div>
             </div>
 
@@ -727,12 +131,13 @@ input[type="text"] {
               </div>
               <div class="cctv-overlay-bottom">
                 <span>KIOSK STANDBY</span>
+                <span>LIVE</span>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- RIGHT SIDE: VEHICLE VERIFICATION QUEUE + MANUAL ENTRY -->
+        <!-- RIGHT SIDE: VEHICLE VERIFICATION QUEUE (EDITABLE PLATE, CATEGORY, UNIT) + QUICK ENTRY -->
         <section class="panel queue-panel">
           <div class="panel-header">
             <h2>VEHICLE VERIFICATION QUEUE</h2>
@@ -740,7 +145,9 @@ input[type="text"] {
           </div>
 
           <!-- Editable Verification Queue List -->
-          <div id="verification-queue-list" class="verification-queue-list"></div>
+          <div id="verification-queue-list" class="verification-queue-list">
+            <!-- Populated & editable via JS -->
+          </div>
 
           <div class="divider"></div>
 
@@ -762,11 +169,11 @@ input[type="text"] {
         </section>
       </div>
 
-      <!-- SECTION: ALERTS & NOTIFICATIONS (ON SAME PAGE) -->
+      <!-- SECTION: ALERTS & RESIDENT MESSAGES (INLINE ON SAME PAGE) -->
       <section class="panel alerts-panel">
         <div class="panel-header">
           <h2>ALERTS & RESIDENT MESSAGES</h2>
-          <span class="badge">TOTAL ALERTS: <span id="alerts-badge">3</span></span>
+          <span class="badge" id="alerts-count-badge">TOTAL: 0</span>
         </div>
 
         <div class="alerts-two-col">
@@ -790,11 +197,11 @@ input[type="text"] {
         </div>
       </section>
 
-      <!-- SECTION: VEHICLE ENTRY & EXIT HISTORY (ON SAME PAGE, NO FILTER) -->
+      <!-- SECTION: VEHICLE ENTRY & EXIT HISTORY (INLINE ON SAME PAGE, NO FILTERS) -->
       <section class="panel history-panel">
         <div class="panel-header">
           <h2>VEHICLE ENTRY & EXIT HISTORY</h2>
-          <span class="badge">RESIDENT & NON-RESIDENT MOVEMENT LOGS</span>
+          <span class="badge" id="history-count-badge">RECORDS: 0</span>
         </div>
 
         <div class="table-wrapper">
@@ -819,7 +226,7 @@ input[type="text"] {
     </div>
   </main>
 
-  <!-- ================= KIOSK UI (PORTRAIT BOUNDARY) ================= -->
+  <!-- ================= KIOSK VIEW: MALAYSIA STANDARD OUTDOOR KIOSK UI (PORTRAIT BOUNDARY) ================= -->
   <main class="view-container kiosk-outer-bg" id="kiosk-view">
     <div class="my-kiosk-hardware-boundary">
       <div class="kiosk-bezel-top">
@@ -837,7 +244,7 @@ input[type="text"] {
         </div>
 
         <form id="kiosk-form" class="kiosk-form" onsubmit="handleKioskSubmit(event)">
-          <!-- Category as Text Box -->
+          <!-- Category Text Box -->
           <div class="kiosk-step-block">
             <label class="kiosk-step-label" for="kiosk-category">ENTER RIDER / VISITOR CATEGORY</label>
             <input type="text" id="kiosk-category" class="kiosk-big-input" placeholder="e.g. Delivery Rider, E-Hailing, Visitor" required />
@@ -873,476 +280,6 @@ input[type="text"] {
     </div>
   </main>
 
-  <script>
-/* ==========================================================================
-   MyREDS Digital Twin — Single-Page Guardhouse (English Only)
-   ========================================================================== */
-
-let barrierAOpen = false;
-let barrierBOpen = false;
-
-// ================= BARRIER A & B CONTROLS (GUARD PC) =================
-function toggleBarrier(gate) {
-  if (gate === "A") {
-    barrierAOpen = !barrierAOpen;
-  } else if (gate === "B") {
-    barrierBOpen = !barrierBOpen;
-  }
-  updateBarrierButtonsText();
-}
-
-function updateBarrierButtonsText() {
-  const btnA = document.getElementById("btn-barrier-a");
-  const txtA = document.getElementById("barrier-a-text");
-  btnA.classList.toggle("is-open", barrierAOpen);
-  txtA.textContent = barrierAOpen
-    ? "CLOSE BARRIER A (OPENED)"
-    : "OPEN BARRIER A (CLOSED)";
-
-  const btnB = document.getElementById("btn-barrier-b");
-  const txtB = document.getElementById("barrier-b-text");
-  btnB.classList.toggle("is-open", barrierBOpen);
-  txtB.textContent = barrierBOpen
-    ? "CLOSE BARRIER B (OPENED)"
-    : "OPEN BARRIER B (CLOSED)";
-}
-
-// ================= DATA STATE =================
-let verificationQueue = [
-  {
-    id: "Q-01",
-    source: "KIOSK",
-    plate: "JUV 8821",
-    category: "Delivery Rider",
-    unit: "No. 18, Jalan MH 3",
-    time: "11:48 AM"
-  },
-  {
-    id: "Q-02",
-    source: "CAM 01 ANPR",
-    plate: "JMD 4410",
-    category: "E-Hailing",
-    unit: "No. 07, Jalan MH 1",
-    time: "11:49 AM"
-  }
-];
-
-let vehicleLogs = [
-  {
-    id: "LOG-1001",
-    plate: "VBN 4012",
-    category: "Resident",
-    unit: "No. 04, Jalan MH 1",
-    entryTime: "08:15 AM",
-    exitTime: "-",
-    durationMins: 145,
-    status: "INSIDE"
-  },
-  {
-    id: "LOG-1002",
-    plate: "JKA 7734",
-    category: "Delivery Rider",
-    unit: "No. 22, Jalan MH 4",
-    entryTime: "11:10 AM",
-    exitTime: "-",
-    durationMins: 38,
-    status: "OVERSTAY"
-  },
-  {
-    id: "LOG-1003",
-    plate: "WXY 3190",
-    category: "Visitor",
-    unit: "No. 15, Jalan MH 2",
-    entryTime: "10:05 AM",
-    exitTime: "10:28 AM",
-    durationMins: 23,
-    status: "EXITED"
-  },
-  {
-    id: "LOG-1004",
-    plate: "MBK 6129",
-    category: "Courier",
-    unit: "No. 11, Jalan MH 3",
-    entryTime: "10:52 AM",
-    exitTime: "-",
-    durationMins: 44,
-    status: "OVERSTAY"
-  },
-  {
-    id: "LOG-1005",
-    plate: "JWE 9045",
-    category: "E-Hailing",
-    unit: "No. 08, Jalan MH 1",
-    entryTime: "11:32 AM",
-    exitTime: "11:41 AM",
-    durationMins: 9,
-    status: "EXITED"
-  },
-  {
-    id: "LOG-1006",
-    plate: "JRT 5521",
-    category: "Resident",
-    unit: "No. 19, Jalan MH 5",
-    entryTime: "07:40 AM",
-    exitTime: "08:05 AM",
-    durationMins: 25,
-    status: "EXITED"
-  },
-  {
-    id: "LOG-1007",
-    plate: "VHA 1188",
-    category: "Visitor",
-    unit: "No. 26, Jalan MH 6",
-    entryTime: "11:05 AM",
-    exitTime: "-",
-    durationMins: 35,
-    status: "OVERSTAY"
-  },
-  {
-    id: "LOG-1008",
-    plate: "PPL 3304",
-    category: "Delivery Rider",
-    unit: "No. 03, Jalan MH 2",
-    entryTime: "11:38 AM",
-    exitTime: "-",
-    durationMins: 12,
-    status: "INSIDE"
-  },
-  {
-    id: "LOG-1009",
-    plate: "JUV 7210",
-    category: "Resident",
-    unit: "No. 14, Jalan MH 4",
-    entryTime: "09:12 AM",
-    exitTime: "-",
-    durationMins: 118,
-    status: "INSIDE"
-  },
-  {
-    id: "LOG-1010",
-    plate: "BQA 8832",
-    category: "E-Hailing",
-    unit: "No. 21, Jalan MH 3",
-    entryTime: "09:45 AM",
-    exitTime: "09:53 AM",
-    durationMins: 8,
-    status: "EXITED"
-  },
-  {
-    id: "LOG-1011",
-    plate: "JMD 2941",
-    category: "Courier",
-    unit: "No. 06, Jalan MH 5",
-    entryTime: "10:18 AM",
-    exitTime: "10:33 AM",
-    durationMins: 15,
-    status: "EXITED"
-  },
-  {
-    id: "LOG-1012",
-    plate: "WVR 4506",
-    category: "Visitor",
-    unit: "No. 30, Jalan MH 6",
-    entryTime: "11:25 AM",
-    exitTime: "-",
-    durationMins: 21,
-    status: "INSIDE"
-  },
-  {
-    id: "LOG-1013",
-    plate: "JSL 6093",
-    category: "Delivery Rider",
-    unit: "No. 12, Jalan MH 1",
-    entryTime: "10:40 AM",
-    exitTime: "10:51 AM",
-    durationMins: 11,
-    status: "EXITED"
-  },
-  {
-    id: "LOG-1014",
-    plate: "MCU 1752",
-    category: "Resident",
-    unit: "No. 25, Jalan MH 2",
-    entryTime: "08:50 AM",
-    exitTime: "-",
-    durationMins: 130,
-    status: "INSIDE"
-  }
-];
-
-let residentMessages = [
-  {
-    unit: "No. 18, Jalan MH 3",
-    text: "Expecting Foodpanda rider (JUV 8821). Please allow entry.",
-    time: "11:46 AM"
-  },
-  {
-    unit: "No. 09, Jalan MH 1",
-    text: "Visitor car arriving at 12:30 PM.",
-    time: "11:30 AM"
-  }
-];
-
-// ================= CLOCK & NAVIGATION =================
-function updateClock() {
-  const now = new Date();
-  document.getElementById("live-clock").textContent = now.toTimeString().split(" ")[0];
-}
-setInterval(updateClock, 1000);
-updateClock();
-
-function switchView(viewId) {
-  document.querySelectorAll(".view-container").forEach((el) => el.classList.remove("active"));
-  document.getElementById(viewId).classList.add("active");
-
-  document.querySelectorAll(".nav-btn").forEach((btn) => btn.classList.remove("active"));
-  if (viewId === "guard-home") document.getElementById("btn-guard").classList.add("active");
-  if (viewId === "kiosk-view") document.getElementById("btn-to-kiosk").classList.add("active");
-}
-
-// ================= EDITABLE VEHICLE VERIFICATION QUEUE =================
-function renderVerificationQueue() {
-  const container = document.getElementById("verification-queue-list");
-  if (!container) return;
-  container.innerHTML = "";
-
-  if (verificationQueue.length === 0) {
-    container.innerHTML = `<div class="item-card"><span>Queue is empty. Waiting for incoming vehicles...</span></div>`;
-    return;
-  }
-
-  verificationQueue.forEach((item, index) => {
-    const card = document.createElement("div");
-    card.className = "queue-edit-card";
-    card.innerHTML = `
-      <div class="queue-card-top">
-        <span>[${item.source}] • ${item.time}</span>
-        <span>ID: ${item.id}</span>
-      </div>
-      <div class="queue-edit-fields">
-        <input type="text" value="${item.plate}" aria-label="Edit Plate"
-               onchange="updateQueueField(${index}, 'plate', this.value.toUpperCase())" />
-        <input type="text" value="${item.category}" aria-label="Edit Category"
-               onchange="updateQueueField(${index}, 'category', this.value)" />
-        <input type="text" value="${item.unit}" aria-label="Edit Unit"
-               onchange="updateQueueField(${index}, 'unit', this.value)" />
-      </div>
-      <div class="queue-card-actions">
-        <button class="btn-mini" onclick="rejectQueueItem(${index})">REJECT</button>
-        <button class="btn-approve" onclick="approveQueueItem(${index})">✓ VERIFY & OPEN GATE</button>
-      </div>
-    `;
-    container.appendChild(card);
-  });
-}
-
-function updateQueueField(index, field, value) {
-  verificationQueue[index][field] = value;
-}
-
-function approveQueueItem(index) {
-  const item = verificationQueue.splice(index, 1)[0];
-  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-  vehicleLogs.unshift({
-    id: "LOG-" + (1000 + vehicleLogs.length + 1),
-    plate: item.plate,
-    category: item.category,
-    unit: item.unit,
-    entryTime: nowStr,
-    exitTime: "-",
-    durationMins: 1,
-    status: "INSIDE"
-  });
-
-  barrierAOpen = true;
-  updateBarrierButtonsText();
-
-  renderVerificationQueue();
-  renderNotifications();
-  renderHistoryTable();
-}
-
-function rejectQueueItem(index) {
-  verificationQueue.splice(index, 1);
-  renderVerificationQueue();
-}
-
-// Manual Guard PC Form
-function handleManualVerify(event) {
-  event.preventDefault();
-  const plate = document.getElementById("pc-plate").value.trim().toUpperCase();
-  const category = document.getElementById("pc-category").value.trim();
-  const unit = document.getElementById("pc-unit").value.trim();
-  const info = document.getElementById("pc-visitor-info").value.trim();
-
-  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  vehicleLogs.unshift({
-    id: "LOG-" + (1000 + vehicleLogs.length + 1),
-    plate: plate,
-    category: category,
-    unit: info ? `${unit} (${info})` : unit,
-    entryTime: nowStr,
-    exitTime: "-",
-    durationMins: 1,
-    status: "INSIDE"
-  });
-
-  barrierAOpen = true;
-  updateBarrierButtonsText();
-
-  document.getElementById("manual-verify-form").reset();
-  renderNotifications();
-  renderHistoryTable();
-}
-
-// ================= KIOSK SUBMISSION =================
-function handleKioskSubmit(event) {
-  event.preventDefault();
-  const plate = document.getElementById("kiosk-plate").value.trim().toUpperCase();
-  const category = document.getElementById("kiosk-category").value.trim();
-  const unit = document.getElementById("kiosk-unit").value.trim();
-  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-  verificationQueue.unshift({
-    id: "Q-0" + (verificationQueue.length + 1),
-    source: "KIOSK",
-    plate: plate,
-    category: category,
-    unit: unit,
-    time: nowStr
-  });
-
-  renderVerificationQueue();
-
-  const feedback = document.getElementById("kiosk-feedback");
-  feedback.classList.remove("hidden");
-  feedback.innerHTML = `✓ <strong>${plate}</strong> (${category}) → ${unit}`;
-  document.getElementById("kiosk-form").reset();
-}
-
-// ================= ALERTS (OVERSTAY & RESIDENT MESSAGES) =================
-function renderNotifications() {
-  const overstayContainer = document.getElementById("overstay-list");
-  const msgContainer = document.getElementById("resident-msg-list");
-  if (!overstayContainer || !msgContainer) return;
-
-  overstayContainer.innerHTML = "";
-  msgContainer.innerHTML = "";
-
-  const overstays = vehicleLogs.filter(
-    (log) =>
-      (log.category || "").trim().toLowerCase() !== "resident" &&
-      log.status !== "EXITED" &&
-      log.durationMins > 30
-  );
-
-  document.getElementById("top-overstay-pill").textContent = `OVERSTAY: ${overstays.length}`;
-  document.getElementById("alerts-badge").textContent = overstays.length + residentMessages.length;
-
-  if (overstays.length === 0) {
-    overstayContainer.innerHTML = `<div class="item-card"><span>No overstay vehicles (&gt;30 mins).</span></div>`;
-  } else {
-    overstays.forEach((log) => {
-      const card = document.createElement("div");
-      card.className = "item-card overstay";
-      card.innerHTML = `
-        <div>
-          <strong>⚠ ${log.plate}</strong> (${log.durationMins} mins)<br>
-          <small>${log.category} • ${log.unit}</small>
-        </div>
-        <button class="btn-mini" onclick="markVehicleExited('${log.id}')">EXIT</button>
-      `;
-      overstayContainer.appendChild(card);
-    });
-  }
-
-  residentMessages.forEach((msg) => {
-    const card = document.createElement("div");
-    card.className = "item-card";
-    card.innerHTML = `
-      <div>
-        <strong>${msg.unit}</strong> <small>(${msg.time})</small><br>
-        <span>${msg.text}</span>
-      </div>
-    `;
-    msgContainer.appendChild(card);
-  });
-}
-
-function simulateOverstayAlert() {
-  vehicleLogs.unshift({
-    id: "LOG-" + (1000 + vehicleLogs.length + 1),
-    plate: "JRT " + Math.floor(1000 + Math.random() * 9000),
-    category: "Visitor",
-    unit: "No. 31, Jalan MH 5",
-    entryTime: "10:45 AM",
-    exitTime: "-",
-    durationMins: 36,
-    status: "OVERSTAY"
-  });
-  renderNotifications();
-  renderHistoryTable();
-}
-
-function simulateResidentMessage() {
-  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  residentMessages.unshift({
-    unit: "No. 27, Jalan MH 2",
-    text: "GrabCar (JPP 5510) arriving to pick up resident.",
-    time: nowStr
-  });
-  renderNotifications();
-}
-
-// ================= VEHICLE HISTORY TABLE (NO FILTER) =================
-function renderHistoryTable() {
-  const tbody = document.getElementById("history-table-body");
-  if (!tbody) return;
-
-  tbody.innerHTML = "";
-
-  vehicleLogs.forEach((log) => {
-    const tr = document.createElement("tr");
-    const isOverstay = log.status === "OVERSTAY";
-    tr.innerHTML = `
-      <td>${log.id}</td>
-      <td><strong>${log.plate}</strong></td>
-      <td>${log.category}</td>
-      <td>${log.unit}</td>
-      <td>${log.entryTime}</td>
-      <td>${log.exitTime}</td>
-      <td>${log.durationMins} mins</td>
-      <td><span class="status-tag ${isOverstay ? "overstay" : ""}">${log.status}</span></td>
-      <td>
-        ${
-          log.status !== "EXITED"
-            ? `<button class="btn-mini" onclick="markVehicleExited('${log.id}')">RECORD EXIT</button>`
-            : "-"
-        }
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-function markVehicleExited(logId) {
-  const log = vehicleLogs.find((item) => item.id === logId);
-  if (log) {
-    log.status = "EXITED";
-    log.exitTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    renderNotifications();
-    renderHistoryTable();
-  }
-}
-
-// Initial Render
-document.addEventListener("DOMContentLoaded", () => {
-  updateBarrierButtonsText();
-  renderVerificationQueue();
-  renderNotifications();
-  renderHistoryTable();
-});
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
